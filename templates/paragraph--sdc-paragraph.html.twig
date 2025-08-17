@@ -1,0 +1,44 @@
+{#
+/**
+ * @file templates/paragraph--sdc-paragraph.html.twig
+ * Template for SDC paragraph type.
+ *
+ * Available variables:
+ * - paragraph: The paragraph entity.
+ * - content: All paragraph items.
+ * - attributes: HTML attributes for the containing element.
+ * - sdc_name: The SDC component name (processed in preprocess).
+ * - sdc_parsed_properties: The parsed JSON properties as an associative array.
+ */
+#}
+
+{# DEBUG: Confirm template is being used - remove this in production #}
+{#
+<div class="template-debug" style="background: yellow; padding: 10px; margin: 10px 0;">
+  <strong>✅ CUSTOM TEMPLATE IS WORKING!</strong>
+  {% if sdc_name %}
+    <br>Component: {{ sdc_name }}
+  {% endif %}
+  {% if sdc_parsed_properties %}
+    <br>Properties: {{ sdc_parsed_properties|json_encode }}
+  {% endif %}
+</div>
+#}
+
+<div{{ attributes.addClass('paragraph', 'paragraph--type--' ~ paragraph.bundle|clean_class) }}>
+  {% if sdc_name %}
+    <div class="sdc-paragraph-render">
+      {# Render the SDC component with or without properties #}
+      {% if sdc_parsed_properties and sdc_parsed_properties is not empty %}
+        {% include sdc_name with sdc_parsed_properties %}
+      {% else %}
+        {% include sdc_name %}
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="sdc-paragraph-error">
+      <p>No SDC component name specified in the SDC Paragraph Name field.</p>
+      <p>Enter a component name like: <code>paragraph_sdc:entity-sdc</code></p>
+    </div>
+  {% endif %}
+</div>

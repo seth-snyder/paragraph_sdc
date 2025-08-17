@@ -1,0 +1,21 @@
+{#
+/**
+ * @file components/entity-sdc/entity-sdc.twig
+ * Template for Entity SDC component.
+ *
+ * Available variables (props):
+ * - entity_type: The entity type to render (default: 'paragraph')
+ * - id: The entity ID
+ * - view_mode: The view mode to use (default: 'full')
+ */
+#}
+{% set entity_type = entity_type|default('paragraph') %}
+{% set view_mode = view_mode|default('full') %}
+
+{% if id %}
+  {{ drupal_entity(entity_type, id, view_mode) }}
+{% else %}
+  <div class="entity-sdc-error">
+    <p>No entity ID provided for Entity SDC component.</p>
+  </div>
+{% endif %}

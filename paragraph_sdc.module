@@ -1,0 +1,144 @@
+<?php
+
+/**
+ * @file
+ * Contains paragraph_sdc.module.
+ */
+
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\paragraphs\Entity\Paragraph;
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_entity_view_alter().
+ */
+function paragraph_sdc_entity_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display) {
+  // Only alter paragraph entities in preview mode.
+  if ($entity->getEntityTypeId() === 'paragraph' && $entity->bundle() === 'sdc_paragraph') {
+    // Add the paragraph ID to the build for use in summary display.
+    $build['#paragraph_id'] = $entity->id();
+  }
+}
+
+/**
+ * Implements hook_preprocess_paragraph().
+ */
+function paragraph_sdc_preprocess_paragraph(&$variables) {
+  // Only process SDC paragraph types.
+  if ($variables['paragraph']->bundle() === 'sdc_paragraph') {
+    $paragraph = $variables['paragraph'];
+
+    // Get the JSON properties from field_sdc_paragraph_properties.
+    $sdc_properties_json = '';
+    if ($paragraph->hasField('field_sdc_paragraph_properties') && !$paragraph->get('field_sdc_paragraph_properties')->isEmpty()) {
+      $sdc_properties_json = $paragraph->get('field_sdc_paragraph_properties')->value;
+    }
+
+    // Parse the JSON properties.
+    $sdc_parsed_properties = [];
+    if (!empty($sdc_properties_json)) {
+      $decoded = json_decode($sdc_properties_json, TRUE);
+      if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+        $sdc_parsed_properties = $decoded;
+      }
+      else {
+        // Log error for debugging.
+        \Drupal::logger('paragraph_sdc')->error('Invalid JSON in SDC paragraph properties: @json', ['@json' => $sdc_properties_json]);
+      }
+    }
+
+    // Make the parsed properties available to the Twig template.
+    $variables['sdc_parsed_properties'] = $sdc_parsed_properties;
+
+    // Also make the component name easily available.
+    $sdc_name = '';
+    if ($paragraph->hasField('field_sdc_paragraph_name') && !$paragraph->get('field_sdc_paragraph_name')->isEmpty()) {
+      $sdc_name = $paragraph->get('field_sdc_paragraph_name')->value;
+    }
+    $variables['sdc_name'] = $sdc_name;
+  }
+}
+
+/**
+ * Implements hook_preprocess_paragraphs_summary().
+ */
+function paragraph_sdc_preprocess_paragraphs_summary(&$variables) {
+  // Check if paragraph variable exists and is an SDC paragraph type.
+  if (isset($variables['paragraph']) && $variables['paragraph']->bundle() === 'sdc_paragraph') {
+    $paragraph = $variables['paragraph'];
+    $paragraph_id = $paragraph->id();
+    $sdc_name = '';
+
+    // Get the SDC paragraph name field value.
+    if ($paragraph->hasField('field_sdc_paragraph_name') && !$paragraph->get('field_sdc_paragraph_name')->isEmpty()) {
+      $sdc_name = $paragraph->get('field_sdc_paragraph_name')->value;
+    }
+
+    // Prepare the summary content.
+    $summary_items = [];
+
+    if (!empty($sdc_name)) {
+      $summary_items[] = [
+        '#markup' => '<span class="summary-content">Component: ' . htmlspecialchars($sdc_name) . '</span>',
+      ];
+    }
+
+    $summary_items[] = [
+      '#markup' => '<span class="summary-content">Paragraph ID: ' . $paragraph_id . '</span>',
+    ];
+
+    // Override the summary with our custom content.
+    $variables['content'] = [
+      '#theme' => 'item_list',
+      '#items' => $summary_items,
+      '#attributes' => ['class' => ['paragraphs-description', 'paragraphs-collapsed-description']],
+      '#wrapper_attributes' => ['class' => ['paragraphs-content-wrapper']],
+    ];
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function paragraph_sdc_theme($existing, $type, $theme, $path) {
+  return [
+    'paragraph__sdc_paragraph' => [
+      'template' => 'paragraph--sdc-paragraph',
+      'base hook' => 'paragraph',
+      'path' => $path . '/templates',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_paragraphs_widget_summary_alter().
+ */
+function paragraph_sdc_paragraphs_widget_summary_alter(array &$form, FormStateInterface $form_state, array $context) {
+  if (isset($context['paragraph']) && $context['paragraph']->bundle() === 'sdc_paragraph') {
+    $paragraph = $context['paragraph'];
+    $paragraph_id = $paragraph->id();
+    $sdc_name = '';
+
+    // Get the SDC paragraph name field value.
+    if ($paragraph->hasField('field_sdc_paragraph_name') && !$paragraph->get('field_sdc_paragraph_name')->isEmpty()) {
+      $sdc_name = $paragraph->get('field_sdc_paragraph_name')->value;
+    }
+
+    // Create summary text.
+    $summary_parts = [];
+    if (!empty($sdc_name)) {
+      $summary_parts[] = 'Component: ' . $sdc_name;
+    }
+    if ($paragraph_id) {
+      $summary_parts[] = 'ID: ' . $paragraph_id;
+    }
+
+    if (!empty($summary_parts)) {
+      $form['summary'] = [
+        '#type' => 'markup',
+        '#markup' => implode(', ', $summary_parts),
+      ];
+    }
+  }
+}

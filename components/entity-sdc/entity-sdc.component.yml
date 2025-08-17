@@ -1,0 +1,27 @@
+# File: components/entity-sdc/entity-sdc.component.yml
+$schema: https://git.drupalcode.org/project/sdc/-/raw/1.x/src/metadata.schema.json
+name: Entity SDC
+status: stable
+description: 'Renders any entity using drupal_entity twig function with flexible text-based property input for advanced users.'
+props:
+  type: object
+  properties:
+    entity_type:
+      type: string
+      title: Entity Type
+      description: 'The type of entity to render. Common values: paragraph, node, user, taxonomy_term, comment, file, block_content, contact_form'
+      default: paragraph
+    id:
+      type: integer
+      title: ID
+      description: The entity ID to render
+    view_mode:
+      type: string
+      title: View Mode
+      description: 'The view mode to use when rendering the entity. Common values: full, teaser, rss, search_index, search_results'
+      default: full
+  required:
+    - id
+libraryOverrides:
+  dependencies:
+    - twig_tweak/drupal_entity

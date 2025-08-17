@@ -1,0 +1,42 @@
+# File: components/paragraph-sdc/paragraph-sdc.component.yml
+$schema: https://git.drupalcode.org/project/sdc/-/raw/1.x/src/metadata.schema.json
+name: Paragraph SDC
+status: stable
+description: 'Renders a paragraph entity using drupal_entity twig function with enum-based property selection for less technical users.'
+props:
+  type: object
+  properties:
+    entity_type:
+      type: string
+      title: Entity Type
+      description: The type of entity to render
+      default: paragraph
+      enum:
+        - paragraph
+        - node
+        - user
+        - taxonomy_term
+        - comment
+        - file
+        - block_content
+        - contact_form
+    id:
+      type: integer
+      title: ID
+      description: The entity ID to render
+    view_mode:
+      type: string
+      title: View Mode
+      description: The view mode to use when rendering the entity
+      default: full
+      enum:
+        - full
+        - teaser
+        - rss
+        - search_index
+        - search_results
+  required:
+    - id
+libraryOverrides:
+  dependencies:
+    - twig_tweak/drupal_entity

@@ -1,0 +1,8 @@
+{
+    "name": "drupal/paragraph_sdc",
+    "type": "drupal-module",
+    "description": "SDC Paragraph Adapter. Puts an SDC in a Paragraph. Built in SDCs can put paragraphs or entities in an SDC.",
+    "require": {
+        "drupal/json_field": "^1.4"
+    }
+}
